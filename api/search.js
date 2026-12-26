@@ -128,7 +128,7 @@ async function readPageWithBrowserless(pageUrl) {
 
 async function readPageWithFirecrawl(pageUrl, token) {
   if (!token || !pageUrl) return null;
-  const url = 'https://' + ['api', 'firecrawl', 'dev'].join('.') + '/v1/scrape';
+  const url = 'https://' + ['api', 'firecrawl', 'dev'].join('.') + '/v2/scrape';
   const h = {};
   h['Content-Type'] = 'application/json';
   h[['Authori', 'zation'].join('')] = ['Bearer', token].join(' ');
@@ -195,7 +195,7 @@ export default async function handler(req, res) {
     }
     const isBeritaMode = mode === 'berita' || mode === 'news';
     const searchLimit = isBeritaMode ? 20 : 5;
-    const url = 'https://' + ['api', 'firecrawl', 'dev'].join('.') + '/v1/search';
+    const url = 'https://' + ['api', 'firecrawl', 'dev'].join('.') + '/v2/search';
     const h = {};
     h['Content-Type'] = 'application/json';
     h[['Authori', 'zation'].join('')] = ['Bearer', token].join(' ');
@@ -207,7 +207,7 @@ export default async function handler(req, res) {
     let j;
     try { j = JSON.parse(t); } catch (_) { j = { raw: t }; }
     if (!r.ok) return res.status(r.status).json({ error: 'Search provider failed', status: r.status, details: j });
-    const rows = Array.isArray(j.data) ? j.data : (Array.isArray(j.results) ? j.results : []);
+    const rows = [j.data?.web, j.data, j.results].find(Array.isArray) || [];
     let validArticles = [];
     let seenUrls = new Set();
     
